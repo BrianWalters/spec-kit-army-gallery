@@ -1,12 +1,13 @@
 <!--
   Sync Impact Report
   ===================
-  Version change: 1.1.0 → 1.2.0
+  Version change: 1.3.0 → 1.4.0
   Modified principles: None
   Added content:
-    - NGINX row in Technology Stack table
-    - Expanded deployment section: two-container architecture,
-      NGINX reverse proxy, X-Forwarded-* headers, trust boundary
+    - Expanded Factories and Fixtures paragraph in
+      Component & File Organization: scripts/fixtures.ts
+      requirement, npm run fixtures script, tsx execution,
+      Repository-only data insertion, no schema modification
   Removed sections: None
   Templates checked:
     - .specify/templates/plan-template.md        ✅ compatible
@@ -91,6 +92,7 @@ compliance.
 |---|---|---|
 | Routing & SSR | Astro | Page routing, server-side rendering |
 | Database ORM | Drizzle | Schema definition, query building |
+| Database Migrations | Drizzle Kit | Schema migrations via `npm run migrate` |
 | Database Engine | SQLite | Persistent storage (in-memory for tests) |
 | Language | TypeScript | All application code |
 | Unit Testing | Vitest | Unit and integration tests |
@@ -114,7 +116,24 @@ TypeScript interface.
 Factories and Fixtures MUST reside in a dedicated test
 support directory. A standard fixture data set MUST be
 maintained that covers the common scenarios needed by most
-tests.
+tests. The project MUST provide a fixture seeding script
+at `scripts/fixtures.ts`, executable via `tsx` and runnable
+with `npm run fixtures`. This script MUST use Fixture
+Factories to generate data and insert it exclusively
+through Repository classes. The fixture script MUST NOT
+create database tables, run migrations, or modify the
+schema in any way; it MUST assume the database has already
+been migrated and is ready for use.
+
+Database migrations MUST be managed exclusively through
+Drizzle Kit. The project MUST define an `npm run migrate`
+script in `package.json` that applies pending migrations
+using Drizzle Kit. The migrate script MUST be idempotent —
+running it multiple times MUST produce the same result
+without errors or side effects. Application code, CLI
+scripts, and seed files MUST NOT create database tables or
+modify the schema directly; all schema changes MUST flow
+through the migration pipeline.
 
 The application MUST be deployable via a Docker Compose
 file at the repository root. The Compose configuration
@@ -159,4 +178,4 @@ Constitution Check gate before design work begins. Violations
 MUST be justified in the plan's Complexity Tracking table or
 resolved before implementation proceeds.
 
-**Version**: 1.2.0 | **Ratified**: 2026-02-24 | **Last Amended**: 2026-02-24
+**Version**: 1.4.0 | **Ratified**: 2026-02-24 | **Last Amended**: 2026-02-24
