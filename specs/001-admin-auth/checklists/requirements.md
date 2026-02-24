@@ -1,7 +1,8 @@
 # Specification Quality Checklist: Admin Authentication
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-02-24
+**Created**: 2026-02-24  
+**Updated**: 2026-02-24
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -33,5 +34,6 @@
 
 - All items passed validation.
 - Clarification session on 2026-02-24 resolved 3 items: post-login redirect destination, password complexity rules, and username format constraints.
-- The `tsx` tool requirement from the user is documented in Assumptions as a project tooling constraint, not as an implementation detail in the spec body.
+- The `tsx` tool requirement and `npm run create-admin` command are documented in Assumptions as project tooling constraints.
 - Route paths `/admin/login` and `/admin/logout` are treated as user-facing interface requirements per the original feature description.
+- Updated 2026-02-24: Added `npm run create-admin` as the specific invocation command across User Story 1, FR-009, SC-001, and Assumptions.

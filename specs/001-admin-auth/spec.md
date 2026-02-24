@@ -17,15 +17,15 @@
 
 ### User Story 1 - Admin Account Creation (Priority: P1)
 
-A system operator needs to create admin accounts before anyone can access the admin area. They run a command-line utility that prompts for a username, password, and password confirmation. Both password fields are hidden as they type, protecting credentials from shoulder surfing. If the passwords don't match, the script rejects the input and the operator must try again. On success, the account is stored with the password secured via one-way hashing.
+A system operator needs to create admin accounts before anyone can access the admin area. They run the `npm run create-admin` command, which prompts for a username, password, and password confirmation. Both password fields are hidden as they type, protecting credentials from shoulder surfing. If the passwords don't match, the script rejects the input and the operator must try again. On success, the account is stored with the password secured via one-way hashing.
 
 **Why this priority**: Without admin accounts, no other authentication features can function. This is the foundational prerequisite for the entire feature.
 
-**Independent Test**: Can be fully tested by running the script, entering credentials, and verifying the account was created in the system.
+**Independent Test**: Can be fully tested by running `npm run create-admin`, entering credentials, and verifying the account was created in the system.
 
 **Acceptance Scenarios**:
 
-1. **Given** the system has no admin accounts, **When** the operator runs the account creation utility and enters a valid username, matching password and confirmation, **Then** a new admin account is created with the password stored as a one-way hash.
+1. **Given** the system has no admin accounts, **When** the operator runs `npm run create-admin` and enters a valid username, matching password and confirmation, **Then** a new admin account is created with the password stored as a one-way hash.
 2. **Given** the operator is creating an account, **When** the password and confirmation password do not match, **Then** the system rejects the input and displays an error message without creating an account.
 3. **Given** the operator is entering a password, **When** they type characters, **Then** the characters are not visible in the terminal output.
 4. **Given** an admin account with a specific username already exists, **When** the operator attempts to create another account with the same username, **Then** the system rejects the input and displays an error indicating the username is taken.
@@ -86,7 +86,7 @@ A logged-in admin wants to end their session, either because they're done workin
 - **FR-006**: System MUST provide a logout endpoint at `/admin/logout` that terminates the active session for the logged-in admin.
 - **FR-007**: System MUST redirect unauthenticated requests to protected admin resources to the login page.
 - **FR-008**: System MUST redirect the admin to the admin home page (`/admin`) upon successful login.
-- **FR-009**: System MUST provide a command-line utility for creating admin accounts that prompts for username, password, and password confirmation.
+- **FR-009**: System MUST provide a command-line utility for creating admin accounts, invoked via `npm run create-admin`, that prompts for username, password, and password confirmation.
 - **FR-010**: The command-line utility MUST hide password and confirmation password input from the terminal display.
 - **FR-011**: The command-line utility MUST reject account creation when the password and confirmation password do not match.
 - **FR-012**: System MUST validate that usernames contain only alphanumeric characters, hyphens, and underscores, and are between 3 and 50 characters in length.
@@ -102,7 +102,7 @@ A logged-in admin wants to end their session, either because they're done workin
 
 ### Measurable Outcomes
 
-- **SC-001**: Admins can create a new account via the command-line utility in under 1 minute.
+- **SC-001**: Operators can create a new admin account via `npm run create-admin` in under 1 minute.
 - **SC-002**: Admins can log in with valid credentials and reach a protected admin page in under 10 seconds.
 - **SC-003**: 100% of login attempts with invalid credentials are rejected with an appropriate error message.
 - **SC-004**: Sessions expire and become unusable exactly after the 24-hour window.
@@ -114,7 +114,7 @@ A logged-in admin wants to end their session, either because they're done workin
 
 - Account lockout after repeated failed login attempts is out of scope for this feature. Rate limiting or brute-force protection may be added in a future iteration.
 - The command-line account creation utility is intended for use by system operators with direct server or development environment access, not end users.
-- The user explicitly requested the CLI utility be executable with `tsx`, which will be treated as a project tooling constraint during planning.
+- The CLI utility is invoked via `npm run create-admin`. The user explicitly requested the underlying script be executable with `tsx`; both are treated as project tooling constraints during planning.
 - No password complexity or length requirements are enforced. Any non-empty password is accepted. System operators are trusted to choose appropriate passwords.
 - The login page will use standard form-based submission. No third-party authentication providers are in scope.
 - If an admin logs in while already having an active session, the previous session is replaced by the new one.
