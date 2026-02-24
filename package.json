@@ -9,7 +9,9 @@
     "astro": "astro",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "migrate": "drizzle-kit migrate",
+    "fixtures": "tsx scripts/fixtures.ts"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.4",

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createDatabase } from "../../src/db/connection.js";
-import { createTestTables } from "../fixtures/seed.js";
+import { applyMigrations } from "../fixtures/seed.js";
 import { AdminUserRepository } from "../../src/repositories/AdminUserRepository.js";
 import { SessionRepository } from "../../src/repositories/SessionRepository.js";
 import { PasswordHasher } from "../../src/auth/PasswordHasher.js";
@@ -15,7 +15,7 @@ describe("AuthService", () => {
 
   beforeEach(() => {
     db = createDatabase();
-    createTestTables(db);
+    applyMigrations(db);
 
     const adminUserRepo = new AdminUserRepository(db);
     sessionRepo = new SessionRepository(db);

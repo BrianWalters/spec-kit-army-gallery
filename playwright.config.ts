@@ -11,7 +11,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "npx tsx scripts/seed-e2e.ts && npm run build && node dist/server/entry.mjs",
+      "npm run migrate && npm run fixtures && npm run build && node dist/server/entry.mjs",
     port: 4321,
     reuseExistingServer: !process.env.CI,
   },

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createDatabase } from "../../src/db/connection.js";
-import { createTestTables } from "../fixtures/seed.js";
+import { applyMigrations } from "../fixtures/seed.js";
 import { SessionRepository } from "../../src/repositories/SessionRepository.js";
 import { AdminUserFactory } from "../factories/AdminUserFactory.js";
 import { SessionFactory } from "../factories/SessionFactory.js";
@@ -13,7 +13,7 @@ describe("SessionRepository", () => {
 
   beforeEach(() => {
     db = createDatabase();
-    createTestTables(db);
+    applyMigrations(db);
     repo = new SessionRepository(db);
     AdminUserFactory.resetCounter();
     const factory = new AdminUserFactory(db);
