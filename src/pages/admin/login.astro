@@ -1,0 +1,43 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import LoginForm from "../../components/admin/LoginForm/LoginForm.astro";
+import { createDatabase } from "../../db/connection.js";
+import { AdminUserRepository } from "../../repositories/AdminUserRepository.js";
+import { SessionRepository } from "../../repositories/SessionRepository.js";
+import { PasswordHasher } from "../../auth/PasswordHasher.js";
+import { SessionManager } from "../../auth/SessionManager.js";
+import { AuthService } from "../../auth/AuthService.js";
+import { LoginFormHandler } from "../../forms/LoginFormHandler.js";
+
+let error: string | undefined;
+
+if (Astro.request.method === "POST") {
+  const db = createDatabase();
+  const adminUserRepo = new AdminUserRepository(db);
+  const sessionRepo = new SessionRepository(db);
+  const hasher = new PasswordHasher();
+  const sessionManager = new SessionManager(sessionRepo);
+  const authService = new AuthService(adminUserRepo, hasher, sessionManager);
+  const handler = new LoginFormHandler(authService);
+
+  const result = await handler.process(Astro.request);
+
+  if (result.success && result.token) {
+    const isSecure = Astro.url.protocol === "https:";
+    Astro.cookies.set("session_token", result.token, {
+      httpOnly: true,
+      secure: isSecure,
+      sameSite: "lax",
+      path: "/admin",
+      maxAge: 86400,
+    });
+    return Astro.redirect("/admin");
+  }
+
+  error = result.error;
+}
+---
+
+<AdminLayout title="Admin Login">
+  <LoginForm error={error} />
+</AdminLayout>

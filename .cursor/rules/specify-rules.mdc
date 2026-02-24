@@ -3,6 +3,7 @@
 Auto-generated from all feature plans. Last updated: 2026-02-24
 
 ## Active Technologies
+- SQLite via Drizzle ORM (in-memory SQLite when `NODE_ENV=test`) (001-admin-auth)
 
 - TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver), bcrypt (password hashing), @inquirer/prompts (interactive CLI input), crypto (session token generation) (001-admin-auth)
 
@@ -22,6 +23,7 @@ npm test && npm run lint
 TypeScript (Astro on Node.js): Follow standard conventions
 
 ## Recent Changes
+- 001-admin-auth: Added TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver), bcrypt (password hashing), @inquirer/prompts (interactive CLI input), crypto (session token generation)
 
 - 001-admin-auth: Added TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver), bcrypt (password hashing), @inquirer/prompts (interactive CLI input), crypto (session token generation)
 

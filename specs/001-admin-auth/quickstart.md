@@ -55,15 +55,19 @@ export default defineConfig({
 
 ## Database Setup
 
+Migrations **must** be applied before running the create-admin script or starting the application.
+
 ```bash
 # Generate migration from schema
 npx drizzle-kit generate
 
-# Apply migrations (run via a script or at app startup)
+# Apply migrations to create the database tables
 npx drizzle-kit migrate
 ```
 
 ## Create an Admin User
+
+The database must be fully migrated before running this script. The script will exit with an error if the required tables do not exist.
 
 ```bash
 npx tsx scripts/create-admin.ts
@@ -107,15 +111,15 @@ npx playwright test
 |---------|------|
 | DB schema | `src/db/schema.ts` |
 | DB connection factory | `src/db/connection.ts` |
-| Auth middleware | `src/middleware/auth.ts` |
+| Auth middleware | `src/middleware/index.ts` |
 | Login page | `src/pages/admin/login.astro` |
 | Logout endpoint | `src/pages/admin/logout.ts` |
 | Admin home page | `src/pages/admin/index.astro` |
 | Admin user repository | `src/repositories/AdminUserRepository.ts` |
 | Session repository | `src/repositories/SessionRepository.ts` |
-| Auth service | `src/lib/auth/AuthService.ts` |
-| Password hasher | `src/lib/auth/PasswordHasher.ts` |
-| Login form handler | `src/lib/forms/LoginFormHandler.ts` |
+| Auth service | `src/auth/AuthService.ts` |
+| Password hasher | `src/auth/PasswordHasher.ts` |
+| Login form handler | `src/forms/LoginFormHandler.ts` |
 | Admin creation script | `scripts/create-admin.ts` |
 | Test factories | `tests/factories/` |
 | Test fixtures | `tests/fixtures/seed.ts` |

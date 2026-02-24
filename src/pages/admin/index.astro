@@ -1,0 +1,18 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import "./admin-home.css";
+
+const admin = Astro.locals.admin;
+if (!admin) {
+  return Astro.redirect("/admin/login");
+}
+---
+
+<AdminLayout title="Admin Dashboard">
+  <div class="admin-home">
+    <h1>Welcome, {admin.username}</h1>
+    <form method="POST" action="/admin/logout">
+      <button type="submit">Log out</button>
+    </form>
+  </div>
+</AdminLayout>

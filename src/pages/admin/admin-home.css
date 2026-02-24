@@ -1,0 +1,39 @@
+.admin-home {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.admin-home h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #1a1a2e;
+}
+
+.admin-home form {
+  margin-top: 1rem;
+}
+
+.admin-home button {
+  padding: 0.5rem 1.5rem;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.admin-home button:hover {
+  background: #b91c1c;
+}
+
+.admin-home button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
