@@ -1,18 +1,40 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import FlashMessage from "../../components/admin/FlashMessage/FlashMessage.astro";
+import UnitTable from "../../components/admin/UnitTable/UnitTable.astro";
+import { createDatabase } from "../../db/connection.js";
+import { UnitRepository } from "../../repositories/UnitRepository.js";
 import "./admin-home.css";
 
 const admin = Astro.locals.admin;
 if (!admin) {
   return Astro.redirect("/admin/login");
 }
+
+const flash = Astro.url.searchParams.get("flash");
+
+const db = createDatabase();
+const unitRepo = new UnitRepository(db);
+const units = unitRepo.getAll();
 ---
 
 <AdminLayout title="Admin Dashboard">
   <div class="admin-home">
-    <h1>Welcome, {admin.username}</h1>
-    <form method="POST" action="/admin/logout">
-      <button type="submit">Log out</button>
-    </form>
+    <div class="admin-home__header">
+      <h1>Welcome, {admin.username}</h1>
+      <form method="POST" action="/admin/logout">
+        <button class="admin-home__logout" type="submit">Log out</button>
+      </form>
+    </div>
+
+    {flash && <FlashMessage type={flash} />}
+
+    <div class="admin-home__section">
+      <div class="admin-home__section-header">
+        <h2 class="admin-home__section-title">Units</h2>
+        <a class="admin-home__create-link" href="/admin/unit/new">+ Create Unit</a>
+      </div>
+      <UnitTable units={units} />
+    </div>
   </div>
 </AdminLayout>

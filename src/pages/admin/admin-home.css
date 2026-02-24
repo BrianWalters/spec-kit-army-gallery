@@ -3,21 +3,24 @@
   border-radius: 8px;
   padding: 2rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  text-align: center;
 }
 
-.admin-home h1 {
+.admin-home__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-home__header h1 {
   font-size: 1.5rem;
   font-weight: 600;
-  margin-bottom: 1.5rem;
   color: #1a1a2e;
 }
 
-.admin-home form {
-  margin-top: 1rem;
-}
-
-.admin-home button {
+.admin-home__logout {
   padding: 0.5rem 1.5rem;
   background: #dc2626;
   color: #ffffff;
@@ -29,11 +32,49 @@
   transition: background-color 0.15s ease;
 }
 
-.admin-home button:hover {
+.admin-home__logout:hover {
   background: #b91c1c;
 }
 
-.admin-home button:focus-visible {
+.admin-home__logout:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.admin-home__section {
+  margin-top: 1rem;
+}
+
+.admin-home__section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.admin-home__section-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.admin-home__create-link {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #1a1a2e;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+.admin-home__create-link:hover {
+  background: #2d2d4a;
+}
+
+.admin-home__create-link:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }

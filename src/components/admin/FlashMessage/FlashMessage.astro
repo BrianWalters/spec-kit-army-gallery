@@ -1,0 +1,23 @@
+---
+import "./FlashMessage.css";
+
+interface Props {
+  type: string;
+}
+
+const { type } = Astro.props;
+
+const messages: Record<string, string> = {
+  "unit-created": "Unit created successfully.",
+  "unit-updated": "Unit updated successfully.",
+  "unit-deleted": "Unit deleted successfully.",
+};
+
+const message = messages[type];
+---
+
+{message && (
+  <div class="flash-message" role="status">
+    <p class="flash-message__text">{message}</p>
+  </div>
+)}

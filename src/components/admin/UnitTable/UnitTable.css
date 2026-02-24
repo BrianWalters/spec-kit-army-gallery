@@ -1,0 +1,51 @@
+.unit-table__empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 2rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.unit-table__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.unit-table__header {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.unit-table__row {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.unit-table__row:last-child {
+  border-bottom: none;
+}
+
+.unit-table__cell {
+  padding: 0.75rem 1rem;
+}
+
+.unit-table__link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.unit-table__link:hover {
+  text-decoration: underline;
+  color: #1d4ed8;
+}
+
+.unit-table__link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 2px;
+}

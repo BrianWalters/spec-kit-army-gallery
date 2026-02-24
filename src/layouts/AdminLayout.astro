@@ -3,9 +3,10 @@ import "./AdminLayout.css";
 
 interface Props {
   title: string;
+  narrow?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, narrow = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -17,7 +18,7 @@ const { title } = Astro.props;
   </head>
   <body>
     <main class="admin-layout">
-      <div class="admin-layout__container">
+      <div class:list={["admin-layout__container", { "admin-layout__container--narrow": narrow }]}>
         <slot />
       </div>
     </main>

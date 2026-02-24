@@ -1,0 +1,35 @@
+---
+import "./UnitTable.css";
+import type { UnitRow } from "../../../repositories/UnitRepository.js";
+
+interface Props {
+  units: UnitRow[];
+}
+
+const { units } = Astro.props;
+---
+
+<div class="unit-table">
+  {units.length === 0 ? (
+    <p class="unit-table__empty">No units have been created yet.</p>
+  ) : (
+    <table class="unit-table__table">
+      <thead>
+        <tr>
+          <th class="unit-table__header">Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        {units.map((unit) => (
+          <tr class="unit-table__row">
+            <td class="unit-table__cell">
+              <a class="unit-table__link" href={`/admin/unit/${unit.id}`}>
+                {unit.name}
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</div>

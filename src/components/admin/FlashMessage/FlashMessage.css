@@ -1,0 +1,13 @@
+.flash-message {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.flash-message__text {
+  color: #166534;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}

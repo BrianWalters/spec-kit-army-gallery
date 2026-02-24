@@ -22,6 +22,10 @@ body {
 
 .admin-layout__container {
   width: 100%;
-  max-width: 480px;
+  max-width: 720px;
   padding: 2rem;
+}
+
+.admin-layout__container--narrow {
+  max-width: 480px;
 }
