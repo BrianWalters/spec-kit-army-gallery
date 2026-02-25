@@ -17,6 +17,7 @@ const { units } = Astro.props;
       <thead>
         <tr>
           <th class="unit-table__header">Name</th>
+          <th class="unit-table__header">View</th>
         </tr>
       </thead>
       <tbody>
@@ -25,6 +26,11 @@ const { units } = Astro.props;
             <td class="unit-table__cell">
               <a class="unit-table__link" href={`/admin/unit/${unit.id}`}>
                 {unit.name}
+              </a>
+            </td>
+            <td class="unit-table__cell">
+              <a class="unit-table__view-link" href={`/unit/${unit.slug}`}>
+                View
               </a>
             </td>
           </tr>

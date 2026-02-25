@@ -1,82 +1,71 @@
 # Quickstart: Unit Detail Page
 
-**Branch**: `001-unit-detail-page` | **Date**: 2026-02-25
+**Feature**: 003-unit-detail-page | **Date**: 2026-02-25
 
 ## Prerequisites
 
 - Node.js installed
-- Dependencies installed: `npm install`
-- Database migrated: `npm run migrate`
-- Fixture data seeded: `npm run fixtures`
+- Project dependencies installed (`npm install`)
+- Database migrated (`npm run migrate`)
+- Fixture data seeded (`npm run fixtures`)
 
-## What This Feature Adds
+## Verify the Feature
 
-A public-facing detail page for each unit at `/unit/[slug]` that displays:
-- Unit name as `<h1>` and browser `<title>`
-- Characteristics table (M, T, Sv, W, LD, OC, and optionally Inv)
-- Unit description (when present)
-- Breadcrumb navigation (Home > Units > Unit Name)
-
-## New Files
-
-| File | Purpose |
-|------|---------|
-| `src/pages/unit/[slug].astro` | Detail page route |
-| `src/layouts/PublicLayout.astro` | Public page layout shell |
-| `src/layouts/PublicLayout.css` | Public layout BEM styles |
-| `src/components/Breadcrumb/Breadcrumb.astro` | Reusable breadcrumb component |
-| `src/components/Breadcrumb/Breadcrumb.css` | Breadcrumb BEM styles |
-| `src/components/UnitCharacteristicsTable/UnitCharacteristicsTable.astro` | Characteristics table component |
-| `src/components/UnitCharacteristicsTable/UnitCharacteristicsTable.css` | Characteristics table BEM styles |
-| `tests/e2e/unit-detail.spec.ts` | Playwright E2E tests with axe-core |
-
-## Modified Files
-
-None — this feature only reads existing data through the existing `UnitRepository`.
-
-## How to Verify
-
-1. Start the dev server:
+### 1. Start the dev server
 
 ```bash
 npm run dev
 ```
 
-2. Visit a unit detail page using a slug from the fixture data:
+### 2. View a unit detail page
 
-```text
-http://localhost:4321/unit/space-marine
-http://localhost:4321/unit/terminator
-http://localhost:4321/unit/guardsman
-```
+Navigate to [http://localhost:4321/unit/space-marine](http://localhost:4321/unit/space-marine) in your browser.
 
-3. Verify each page shows:
-   - Unit name as heading and browser title
-   - Characteristics table with abbreviated headers
-   - Breadcrumb with Home > Units > [Unit Name]
-   - Terminator page includes an "Inv" column; others do not
-   - Space Marine page shows a description; Guardsman does not
+**Expected**:
+- Browser tab title reads "Space Marine"
+- Page heading (h1) reads "Space Marine"
+- Breadcrumb shows: Home > Units > Space Marine
+- Characteristics table displays: M=6, T=4, Sv=3, W=2, LD=6, OC=1
+- Description text "A stalwart defender of the Imperium." appears below the table
+- No "Inv" column (Space Marine has no invulnerability save)
 
-4. Visit a non-existent slug to verify 404:
+### 3. Verify conditional Inv column
 
-```text
-http://localhost:4321/unit/non-existent-slug
-```
+Navigate to [http://localhost:4321/unit/terminator](http://localhost:4321/unit/terminator).
 
-## Running Tests
+**Expected**:
+- Characteristics table includes an "Inv" column with value 4
+- Headers read: M, T, Sv, W, LD, OC, Inv
+
+### 4. Verify missing description is hidden
+
+Navigate to [http://localhost:4321/unit/guardsman](http://localhost:4321/unit/guardsman).
+
+**Expected**:
+- No description section is rendered on the page
+
+### 5. Verify 404 for non-existent slug
+
+Navigate to [http://localhost:4321/unit/nonexistent](http://localhost:4321/unit/nonexistent).
+
+**Expected**:
+- Server returns a 404 response
+
+### 6. Verify admin dashboard "View" link
+
+Log in to the admin dashboard at [http://localhost:4321/admin](http://localhost:4321/admin).
+
+**Expected**:
+- The unit table includes a "View" column
+- Each row has a link pointing to `/unit/{slug}` for that unit
+- Clicking the "View" link for Space Marine navigates to `/unit/space-marine`
+
+## Run Tests
 
 ```bash
 # Unit tests
-npm run test
+npx vitest run
 
-# E2E tests (requires built app)
-npm run build && npm run test:e2e
+# E2E tests (requires the dev server to be stopped first)
+npx playwright test tests/e2e/unit-detail.spec.ts
 ```
-
-## Key Design Decisions
-
-- **Server-side only**: No client-side JavaScript (Constitution IV)
-- **Existing repository**: Uses `UnitRepository.findBySlug()` — no new data access code
-- **No schema changes**: The `units` table already has all required fields
-- **BEM CSS**: Each component has its own CSS file with one BEM block (Constitution II)
-- **Breadcrumb links to `/units`**: The listing page doesn't exist yet but the link establishes the correct hierarchy

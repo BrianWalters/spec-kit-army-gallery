@@ -1,80 +1,51 @@
 # Research: Unit Detail Page
 
-**Branch**: `001-unit-detail-page` | **Date**: 2026-02-25
+**Feature**: 003-unit-detail-page | **Date**: 2026-02-25
 
-## R-001: Public Layout Strategy
+## R-001: Admin Table "View" Link Placement
 
-**Context**: The project currently has only `AdminLayout.astro` + `AdminLayout.css`. The unit detail page is public-facing and needs its own layout.
+**Context**: FR-011 requires the admin dashboard unit table to include a link to each unit's public detail page alongside the existing edit link. The current `UnitTable` component renders each unit name as a single link to the edit page (`/admin/unit/{id}`). We need to add a second link without breaking the existing edit navigation.
 
-**Decision**: Create a new `PublicLayout.astro` + `PublicLayout.css` in `src/layouts/`.
+**Decision**: Add a second column to the unit table with a "View" link pointing to `/unit/{slug}`. The unit name remains a link to the edit page. The new column appears after the Name column.
 
-**Rationale**: The admin layout centers content in a narrow container with no navigation chrome — it's purpose-built for authenticated admin forms. The public detail page needs a different structure: a wider content area, a breadcrumb region, and no auth gating. A separate layout keeps concerns clean and avoids polluting the admin layout with conditional logic.
+**Rationale**:
+- Keeping the name as the edit link preserves the existing admin workflow (click name → edit)
+- A separate "View" column with a dedicated link makes the two actions visually distinct and reduces accidental clicks
+- Using the unit's `slug` for the public URL (not `id`) matches the front-end routing at `/unit/[slug]`
+- The `UnitRow` type already includes `slug`, so no data model changes are needed
+- A dedicated column is clearer than combining two links in one cell (e.g., "Edit | View" text links) — it labels the action via the column header
 
-**Alternatives considered**:
-- *Reuse AdminLayout with conditional props*: Rejected because it would couple admin and public concerns and violate the "functions do one thing" principle (Constitution I).
-- *No layout, inline everything in the page*: Rejected because it prevents reuse across future public pages.
+**Alternatives Considered**:
+- **Inline dual links in the Name cell** (e.g., "Space Marine [Edit] [View]"): Clutters the cell and reduces scannability. Two columns are cleaner.
+- **Icon-only view link**: Accessible but less discoverable for first-time admin users. A text link is clearer with no design system icons established yet.
+- **Open in new tab**: Could use `target="_blank"` to keep the admin context open. However, this is a UX preference decision that can be left to implementation without mandating it in the plan. Default same-tab navigation is simpler.
 
-## R-002: Breadcrumb Implementation
+## R-002: BEM Naming for New Table Elements
 
-**Context**: The spec requires a breadcrumb on every unit detail page. The hierarchy is `Home > Units > [Unit Name]`. There is no Units listing page yet.
+**Context**: The `UnitTable` component uses the BEM block `unit-table`. Adding a "View" column requires new BEM elements for the header and cell link.
 
-**Decision**: Create a reusable `Breadcrumb` Astro component that accepts an array of `{ label: string; href?: string }` items. The last item (current page) has no `href` and renders as plain text. The breadcrumb links to Home (`/`) and Units (`/units`). The `/units` route does not exist yet but the breadcrumb will link to it anticipating its future creation.
+**Decision**: Add `unit-table__view-link` as the BEM element for the front-end link in the view column. Reuse the existing `unit-table__header` and `unit-table__cell` elements for the new column's `<th>` and `<td>`.
 
-**Rationale**: A data-driven breadcrumb component is reusable for future pages without modification. Using a simple prop interface keeps the component pure and testable. Linking to `/units` even before the listing page exists is acceptable — the link will resolve to a 404 until that page is built, but it establishes the correct hierarchy from day one. The spec assumption states "A Units listing page may or may not exist; the breadcrumb link target will be determined during planning."
+**Rationale**:
+- The new link has a distinct purpose from `unit-table__link` (which navigates to the edit page), so a separate element name avoids ambiguity
+- Column headers and cells reuse existing elements since they share the same styling
+- Consistent with Constitution II — all styles remain within the single `unit-table` BEM block in `UnitTable.css`
 
-**Alternatives considered**:
-- *Breadcrumb links only to Home, skipping Units*: Rejected because it breaks the semantic hierarchy and would need to change when the listing page is built.
-- *Auto-generating breadcrumbs from URL path*: Rejected because URL segments don't always map to human-readable labels (e.g., `/unit/space-marine` would produce "unit" not "Units").
+**Alternatives Considered**:
+- **Rename existing `unit-table__link` to `unit-table__edit-link`**: Would be more symmetrical but changes existing class names, creating churn with no functional benefit
+- **Generic `unit-table__action` element**: Over-generalizes when we only have two specific actions
 
-## R-003: 404 Handling for Non-Existent Slugs
+## R-003: E2E Test Strategy for Admin-to-Frontend Link
 
-**Context**: FR-008 requires a not-found response for invalid slugs. The existing admin pages use `return new Response("Not Found", { status: 404 })` as a plain-text response.
+**Context**: The existing `unit-detail.spec.ts` tests cover the public detail page. The existing `unit-crud.spec.ts` tests cover the admin CRUD flow. The new "View" link on the admin table needs test coverage.
 
-**Decision**: Return a `new Response("Not Found", { status: 404 })` from the `[slug].astro` page when `findBySlug()` returns `null`. This matches the existing project pattern in `src/pages/admin/unit/[id].astro`.
+**Decision**: Add tests to `unit-detail.spec.ts` that verify the admin dashboard includes a "View" link for each unit and that clicking it navigates to the correct public detail page. These tests need admin authentication (cookie setup) since the admin dashboard is auth-protected.
 
-**Rationale**: Consistency with the existing codebase pattern. A custom 404 page can be added later as a separate feature if desired. The spec only requires "a not-found page or message indicating the unit does not exist" — a 404 status with text satisfies this.
+**Rationale**:
+- Grouping these tests with unit detail tests (rather than unit CRUD tests) keeps the test scope aligned with the feature spec — 003 is about the detail page and its discoverability
+- The admin dashboard link is a navigation path TO the detail page, so it logically belongs with detail page tests
+- Authentication setup for admin tests is already established in the `unit-crud.spec.ts` pattern and can be reused
 
-**Alternatives considered**:
-- *Create a custom 404.astro page*: Out of scope for this feature. Can be a follow-up.
-- *Redirect to home page*: Rejected because it hides the error from the user, violating the spec requirement for "a clear message."
-
-## R-004: Characteristics Table — Conditional Invulnerability Save Column
-
-**Context**: FR-005 requires the Inv column to appear only when the unit has an invulnerability save value. The column must be entirely omitted (not shown with a dash).
-
-**Decision**: Build a `UnitCharacteristicsTable` Astro component that accepts a `UnitRow` and conditionally renders the Inv `<th>` and `<td>` based on whether `invulnerabilitySave` is non-null.
-
-**Rationale**: Server-side conditional rendering in Astro is straightforward — a simple `{unit.invulnerabilitySave !== null && ...}` expression handles it cleanly. No client-side JavaScript needed (Constitution IV).
-
-**Alternatives considered**:
-- *Always show Inv column with dash when absent*: Explicitly rejected by the clarification session answer.
-- *Hide with CSS display:none*: Rejected because it still puts the column in the DOM and is semantically misleading.
-
-## R-005: Page Title and Heading
-
-**Context**: FR-002 requires the unit name as both the `<h1>` and the browser `<title>`.
-
-**Decision**: The `PublicLayout` accepts a `title` prop (like `AdminLayout`). The `[slug].astro` page passes the unit name. The `<h1>` is rendered directly in the page template.
-
-**Rationale**: This mirrors the existing `AdminLayout` pattern exactly. Keeping `<title>` in the layout and `<h1>` in the page content follows Astro conventions and keeps layout/page responsibilities clear.
-
-## R-006: Component Decomposition for BEM Compliance
-
-**Context**: Constitution II requires each CSS file to contain exactly one BEM block, and every Astro component must have a matching CSS file.
-
-**Decision**: Create these new components, each with a matching CSS file:
-1. `PublicLayout` — layout shell with `public-layout` BEM block
-2. `Breadcrumb` — breadcrumb navigation with `breadcrumb` BEM block
-3. `UnitCharacteristicsTable` — stats table with `unit-characteristics-table` BEM block
-
-The `[slug].astro` page itself may use a `<style>` block for page-specific styles (using a `unit-detail` BEM block), consistent with how `[id].astro` uses inline `<style>`.
-
-**Rationale**: Each component maps to exactly one BEM block. The decomposition follows the existing pattern where admin pages use inline styles and components have separate CSS files.
-
-## R-007: No Design Tokens Yet
-
-**Context**: The constitution requires design tokens as CSS custom properties at `:root`. The existing codebase has no `:root` custom properties — colors are hardcoded in each CSS file.
-
-**Decision**: Follow the existing pattern and hardcode color values in the new CSS files. Do not introduce `:root` design tokens in this feature.
-
-**Rationale**: Introducing design tokens would be a cross-cutting change affecting all existing CSS files. That's a separate refactoring concern, not part of this feature. The new components will use the same color palette as the admin components for visual consistency.
+**Alternatives Considered**:
+- **Add to `unit-crud.spec.ts`**: The link is on the admin table, so it could belong there. However, the link serves the detail page feature (003), not the CRUD feature (002). Keeping it in the detail test file maintains feature traceability.
+- **Separate test file**: A new `admin-view-link.spec.ts` would be overkill for 2-3 test cases

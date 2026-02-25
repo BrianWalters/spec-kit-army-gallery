@@ -49,3 +49,20 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+.unit-table__view-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.unit-table__view-link:hover {
+  text-decoration: underline;
+  color: #1d4ed8;
+}
+
+.unit-table__view-link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 2px;
+}

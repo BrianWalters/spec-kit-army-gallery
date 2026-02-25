@@ -3,7 +3,8 @@
 **Feature Branch**: `001-unit-detail-page`  
 **Created**: February 25, 2026  
 **Status**: Draft  
-**Input**: User description: "Create a detail page for a unit. The detail page should have the route /unit/[slug]. The detail page should include the Unit name as the h1 and title of the page. It should also contain a table showing that units characteristics. Each attribute in the table should use the following for table headers Movement: M Toughness: T Save: Sv Wounds: W Leadership: LD Objective Control: OC The detail pages should always include a breadcrumb."
+**Input**: User description: "Create a detail page for a unit. The detail page should have the route /unit/[slug]. The detail page should include the Unit name as the h1 and title of the page. It should also contain a table showing that units characteristics. Each attribute in the table should use the following for table headers Movement: M Toughness: T Save: Sv Wounds: W Leadership: LD Objective Control: OC The detail pages should always include a breadcrumb."  
+**Updated**: February 25, 2026 — "The unit list on the admin dashboard should include a link to the front-end for each unit in the table."
 
 ## Clarifications
 
@@ -64,6 +65,21 @@ As a visitor, I want to see a clear message if I navigate to a unit slug that do
 
 ---
 
+### User Story 4 - Link to Front-End from Admin Dashboard (Priority: P2)
+
+As an administrator, I want to see a link to each unit's public detail page in the admin dashboard unit table so that I can quickly preview how a unit appears on the front-end without manually constructing the URL.
+
+**Why this priority**: This enhances the admin workflow by bridging the admin dashboard and the public-facing detail pages. It depends on the detail page existing (Stories 1-2) and is a convenience feature rather than core functionality.
+
+**Independent Test**: Navigate to the admin dashboard, verify each unit row in the table includes a link to its front-end detail page, and confirm clicking the link opens the correct unit detail page.
+
+**Acceptance Scenarios**:
+
+1. **Given** one or more units exist in the system, **When** I view the unit table on the admin dashboard, **Then** each unit row includes a link to that unit's public detail page at `/unit/[slug]`.
+2. **Given** I see the unit table on the admin dashboard, **When** I click the front-end link for a unit, **Then** I am navigated to that unit's public detail page.
+
+---
+
 ### Edge Cases
 
 - What happens when the unit slug contains special characters or URL-encoded values?
@@ -84,6 +100,7 @@ As a visitor, I want to see a clear message if I navigate to a unit slug that do
 - **FR-008**: System MUST return a not-found response when a visitor navigates to a slug that does not correspond to any existing unit.
 - **FR-009**: The unit detail page MUST be accessible without authentication (public page).
 - **FR-010**: System MUST display the unit's description on the detail page when a description is present. When the unit has no description, the description section MUST be omitted.
+- **FR-011**: The admin dashboard unit table MUST include a link to each unit's public detail page (`/unit/[slug]`) alongside the existing edit link.
 
 ### Key Entities
 
@@ -109,6 +126,7 @@ As a visitor, I want to see a clear message if I navigate to a unit slug that do
 - **SC-004**: Every unit detail page displays a functional breadcrumb with working navigation links to parent pages.
 - **SC-005**: Navigation to a non-existent unit slug results in a clear not-found indication 100% of the time.
 - **SC-006**: Unit detail pages are accessible without requiring authentication.
+- **SC-007**: Administrators can navigate from the admin dashboard to any unit's public detail page in under 5 seconds.
 
 ## Assumptions
 
@@ -118,3 +136,4 @@ As a visitor, I want to see a clear message if I navigate to a unit slug that do
 - The detail page is read-only and public-facing. There are no edit or delete actions on this page.
 - The slug used in the URL is the same slug stored in the unit record — no transformation is needed.
 - The characteristics table displays values as provided (integers) without units or suffixes (e.g., "6" not "6 inches").
+- The admin dashboard unit table is defined in 002-unit-crud (FR-009). This feature extends that table with an additional front-end link column/action, without modifying the existing edit link behavior.

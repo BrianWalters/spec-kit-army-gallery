@@ -1,23 +1,23 @@
 # Implementation Plan: Unit Detail Page
 
-**Branch**: `001-unit-detail-page` | **Date**: 2026-02-25 | **Spec**: [spec.md](./spec.md)
-**Input**: Feature specification from `/specs/001-unit-detail-page/spec.md`
+**Branch**: `003-unit-detail-page` | **Date**: 2026-02-25 | **Spec**: [spec.md](./spec.md)
+**Input**: Feature specification from `/specs/003-unit-detail-page/spec.md`
 
 ## Summary
 
-Create a public-facing unit detail page at `/unit/[slug]` that displays a unit's name as the page heading and browser title, a characteristics table with abbreviated headers (M, T, Sv, W, LD, OC, and optionally Inv), an optional description, and a breadcrumb for navigation. The page is read-only, server-side rendered via Astro, and uses the existing `UnitRepository.findBySlug()` method to fetch data. Non-existent slugs return a 404 response.
+Add a public-facing unit detail page at `/unit/[slug]` that displays a unit's name (as heading and browser title), a characteristics table with abbreviated column headers (M, T, Sv, W, LD, OC, and conditionally Inv), an optional description, and a breadcrumb for navigation. Non-existent slugs return a 404. The admin dashboard unit table is extended with a "View" link to each unit's front-end page.
 
 ## Technical Context
 
-**Language/Version**: TypeScript (Astro 5.17, Node.js)
-**Primary Dependencies**: Astro (SSR), Drizzle ORM, better-sqlite3, Zod
-**Storage**: SQLite via Drizzle ORM (existing `units` table with all required fields)
-**Testing**: Vitest (unit tests), Playwright + axe-core (E2E + WCAG AA)
-**Target Platform**: Linux server (Docker Compose with NGINX reverse proxy)
-**Project Type**: Web application (server-rendered Astro)
-**Performance Goals**: Page loads within 2 seconds (SC-001 from spec)
-**Constraints**: No client-side JavaScript unless justified; BEM CSS; server-side rendering only
-**Scale/Scope**: Single page route with 1 repository call per request
+**Language/Version**: TypeScript (Astro on Node.js)
+**Primary Dependencies**: Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver)
+**Storage**: SQLite via Drizzle ORM (in-memory SQLite when `NODE_ENV=test`)
+**Testing**: Vitest (unit/integration), Playwright (e2e), axe-core (a11y within Playwright)
+**Target Platform**: Linux server (Docker Compose with NGINX reverse proxy + Astro Node container)
+**Project Type**: Web application (server-rendered with Astro SSR)
+**Performance Goals**: Detail page loads within 2 seconds (SC-001)
+**Constraints**: Server-side first (Constitution IV), repository pattern (Constitution V), constructor DI (Constitution III), BEM CSS (Constitution II)
+**Scale/Scope**: Public read-only page; moderate number of units (dozens to low hundreds)
 
 ## Constitution Check
 
@@ -25,28 +25,29 @@ Create a public-facing unit detail page at `/unit/[slug]` that displays a unit's
 
 | # | Principle | Status | Notes |
 |---|-----------|--------|-------|
-| I | Clean Code | PASS | New components and page will use descriptive names; no narration comments |
-| II | BEM Component Styling | PASS | Each new Astro component will have a matching BEM CSS file (one block per file) |
-| III | Constructor Dependency Injection | PASS | No new classes needed; page uses existing `UnitRepository` which already receives `AppDatabase` via constructor |
-| IV | Server-Side First | PASS | Detail page is entirely server-rendered; no client-side JS required for any feature |
-| V | Layered Architecture | PASS | Page reads unit data exclusively through `UnitRepository.findBySlug()`; no direct DB access |
-| VI | Testability by Design | PASS | `IUnitRepository` already supports mocking; E2E tests will run axe-core for WCAG AA compliance |
-| VII | Named Exports | PASS | All new TypeScript modules will use named exports exclusively |
+| I | Clean Code | PASS | Descriptive naming for page, components, and route parameter; small single-purpose components |
+| II | BEM Component Styling | PASS | Breadcrumb, UnitCharacteristicsTable each have a dedicated CSS file with a single BEM block; UnitTable CSS updated for the new link element |
+| III | Constructor Dependency Injection | PASS | UnitRepository receives DB via constructor; page instantiates repository at the call site |
+| IV | Server-Side First | PASS | Entirely server-rendered page; no client-side JavaScript required |
+| V | Layered Architecture | PASS | Data fetched via UnitRepository.findBySlug(); page delegates to repository for all data access |
+| VI | Testability by Design | PASS | IUnitRepository enables mocking; UnitFactory provides test data; Playwright e2e tests with axe-core on all new routes |
+| VII | Named Exports | PASS | All modules use named exports; Astro page files are the only implicit default exports (framework convention) |
 
-**Gate Result**: PASS — No violations. Proceeding to Phase 0.
+**Pre-Design Gate Result**: PASS — No exceptions required. This feature is read-only and fully server-rendered.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/001-unit-detail-page/
+specs/003-unit-detail-page/
 ├── plan.md              # This file
 ├── research.md          # Phase 0 output
 ├── data-model.md        # Phase 1 output
 ├── quickstart.md        # Phase 1 output
-├── contracts/           # Phase 1 output (not applicable — no external interfaces)
-└── tasks.md             # Phase 2 output (/speckit.tasks command)
+├── contracts/           # Phase 1 output
+│   └── routes.md
+└── tasks.md             # Phase 2 output (created by /speckit.tasks)
 ```
 
 ### Source Code (repository root)
@@ -55,47 +56,50 @@ specs/001-unit-detail-page/
 src/
 ├── components/
 │   ├── Breadcrumb/
-│   │   ├── Breadcrumb.astro
-│   │   └── Breadcrumb.css
-│   └── UnitCharacteristicsTable/
-│       ├── UnitCharacteristicsTable.astro
-│       └── UnitCharacteristicsTable.css
+│   │   ├── Breadcrumb.astro           # EXISTING — renders breadcrumb nav from items array
+│   │   └── Breadcrumb.css             # EXISTING
+│   ├── UnitCharacteristicsTable/
+│   │   ├── UnitCharacteristicsTable.astro  # EXISTING — renders stat table with conditional Inv column
+│   │   └── UnitCharacteristicsTable.css    # EXISTING
+│   └── admin/
+│       └── UnitTable/
+│           ├── UnitTable.astro         # UPDATE — add "View" link column to each row
+│           └── UnitTable.css           # UPDATE — add BEM element for view link
 ├── layouts/
-│   ├── PublicLayout.astro
-│   └── PublicLayout.css
+│   └── PublicLayout.astro              # EXISTING — public page wrapper
 ├── pages/
-│   └── unit/
-│       └── [slug].astro
+│   ├── unit/
+│   │   └── [slug].astro               # EXISTING — unit detail page
+│   └── admin/
+│       └── index.astro                 # EXISTING — no changes needed (UnitTable handles link)
 ├── repositories/
-│   └── UnitRepository.ts          # Existing — already has findBySlug()
-├── db/
-│   └── schema.ts                  # Existing — units table already defined
-└── lib/
-    └── slug.ts                    # Existing — slug utilities
+│   └── UnitRepository.ts              # EXISTING — findBySlug() already available
+└── db/
+    └── schema.ts                       # EXISTING — units table already defined
 
 tests/
-├── unit/
-│   └── UnitRepository.test.ts     # Existing — may add findBySlug tests if missing
-└── e2e/
-    └── unit-detail.spec.ts        # New E2E test for the detail page
+├── e2e/
+│   └── unit-detail.spec.ts            # EXISTING — update to add admin dashboard link tests
+└── factories/
+    └── UnitFactory.ts                  # EXISTING — standard set covers test scenarios
 ```
 
-**Structure Decision**: Follows the existing Astro web application structure. New public-facing components go in `src/components/` (not under `admin/`). A new `PublicLayout` is introduced since the existing `AdminLayout` is scoped to the admin section. The detail page lives at `src/pages/unit/[slug].astro` using Astro's file-based routing.
+**Structure Decision**: Extends the existing Astro project. The unit detail page, breadcrumb, and characteristics table components are already implemented from a prior iteration. This plan adds the admin dashboard "View" link (FR-011) and confirms the existing implementation satisfies all spec requirements. Only `UnitTable.astro`, `UnitTable.css`, and `unit-detail.spec.ts` need updates.
 
-## Post-Design Constitution Re-Check
+**Post-Design Re-Check** (after Phase 1):
 
-| # | Principle | Status | Notes |
-|---|-----------|--------|-------|
-| I | Clean Code | PASS | Components named descriptively: `Breadcrumb`, `UnitCharacteristicsTable`, `PublicLayout` |
-| II | BEM Component Styling | PASS | Three new components each with a matching CSS file and single BEM block |
-| III | Constructor Dependency Injection | PASS | No new classes introduced; existing `UnitRepository` already DI-compliant |
-| IV | Server-Side First | PASS | Entirely server-rendered; no client-side JS introduced |
-| V | Layered Architecture | PASS | Data accessed exclusively through `UnitRepository.findBySlug()` |
-| VI | Testability by Design | PASS | E2E tests with axe-core for WCAG AA; `IUnitRepository` supports mocking |
-| VII | Named Exports | PASS | All new TypeScript modules use named exports |
+| # | Principle | Status | Verification |
+|---|-----------|--------|--------------|
+| I | Clean Code | PASS | Components use descriptive names (`UnitCharacteristicsTable`, `Breadcrumb`); page route is self-documenting (`/unit/[slug]`) |
+| II | BEM Component Styling | PASS | `Breadcrumb`, `UnitCharacteristicsTable` each have a single BEM block CSS file; `UnitTable` gains `unit-table__view-link` within its existing block |
+| III | Constructor DI | PASS | `UnitRepository` instantiated with `createDatabase()` at the page call site |
+| IV | Server-Side First | PASS | No client-side JavaScript in any component; entirely SSR |
+| V | Layered Architecture | PASS | Page reads data through `UnitRepository.findBySlug()` and `UnitRepository.getAll()`; no direct DB access in pages |
+| VI | Testability by Design | PASS | Existing `UnitFactory.createStandardSet()` provides varied test data; Playwright tests with axe-core on `/unit/space-marine`, `/unit/terminator`; admin table link test added |
+| VII | Named Exports | PASS | `UnitRepository`, `UnitRow`, and all types use named exports; Astro page files are framework convention exceptions |
 
-**Post-design gate**: PASS — No violations introduced.
+**Post-Design Gate Result**: PASS — Design artifacts comply with all constitution principles. No exceptions needed.
 
 ## Complexity Tracking
 
-> No constitution violations — this section is intentionally empty.
+No constitution violations. This feature is entirely server-rendered, read-only, and uses existing patterns.
