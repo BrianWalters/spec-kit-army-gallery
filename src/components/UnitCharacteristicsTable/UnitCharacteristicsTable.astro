@@ -1,0 +1,36 @@
+---
+import "./UnitCharacteristicsTable.css";
+import type { UnitRow } from "../../repositories/UnitRepository.js";
+
+interface Props {
+  unit: UnitRow;
+}
+
+const { unit } = Astro.props;
+const showInv = unit.invulnerabilitySave !== null;
+---
+
+<table class="unit-characteristics-table">
+  <thead>
+    <tr>
+      <th class="unit-characteristics-table__header">M</th>
+      <th class="unit-characteristics-table__header">T</th>
+      <th class="unit-characteristics-table__header">Sv</th>
+      <th class="unit-characteristics-table__header">W</th>
+      <th class="unit-characteristics-table__header">LD</th>
+      <th class="unit-characteristics-table__header">OC</th>
+      {showInv && <th class="unit-characteristics-table__header">Inv</th>}
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="unit-characteristics-table__cell">{unit.movement}</td>
+      <td class="unit-characteristics-table__cell">{unit.toughness}</td>
+      <td class="unit-characteristics-table__cell">{unit.save}</td>
+      <td class="unit-characteristics-table__cell">{unit.wounds}</td>
+      <td class="unit-characteristics-table__cell">{unit.leadership}</td>
+      <td class="unit-characteristics-table__cell">{unit.objectiveControl}</td>
+      {showInv && <td class="unit-characteristics-table__cell">{unit.invulnerabilitySave}</td>}
+    </tr>
+  </tbody>
+</table>

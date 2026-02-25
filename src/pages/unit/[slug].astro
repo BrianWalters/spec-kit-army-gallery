@@ -1,0 +1,54 @@
+---
+import PublicLayout from "../../layouts/PublicLayout.astro";
+import Breadcrumb from "../../components/Breadcrumb/Breadcrumb.astro";
+import UnitCharacteristicsTable from "../../components/UnitCharacteristicsTable/UnitCharacteristicsTable.astro";
+import { createDatabase } from "../../db/connection.js";
+import { UnitRepository } from "../../repositories/UnitRepository.js";
+
+const { slug } = Astro.params;
+
+const db = createDatabase();
+const repo = new UnitRepository(db);
+const unit = repo.findBySlug(slug!);
+
+if (!unit) {
+  return new Response("Not Found", { status: 404 });
+}
+
+const breadcrumbItems = [
+  { label: "Home", href: "/" },
+  { label: "Units", href: "/units" },
+  { label: unit.name },
+];
+---
+
+<PublicLayout title={unit.name}>
+  <div class="unit-detail">
+    <Breadcrumb items={breadcrumbItems} />
+    <h1 class="unit-detail__name">{unit.name}</h1>
+    <UnitCharacteristicsTable unit={unit} />
+    {unit.description && (
+      <p class="unit-detail__description">{unit.description}</p>
+    )}
+  </div>
+</PublicLayout>
+
+<style>
+  .unit-detail__name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 1.5rem;
+  }
+
+  .unit-detail__description {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #374151;
+    background: #ffffff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+</style>
