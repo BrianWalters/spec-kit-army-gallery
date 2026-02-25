@@ -34,7 +34,7 @@ const admin = adminFactory.create({
   hashedPassword: hasher.hash("password"),
 });
 
-const activeSession = sessionFactory.create({
+sessionFactory.create({
   adminUserId: admin.id,
 });
 
@@ -42,7 +42,7 @@ const twentyFiveHoursAgo = new Date(
   Date.now() - 25 * 60 * 60 * 1000
 ).toISOString();
 
-const expiredSession = sessionFactory.create({
+sessionFactory.create({
   adminUserId: admin.id,
   createdAt: twentyFiveHoursAgo,
 });
@@ -50,31 +50,8 @@ const expiredSession = sessionFactory.create({
 const unitRepo = new UnitRepository(db);
 const existingUnits = unitRepo.getAll();
 if (existingUnits.length === 0) {
-  unitFactory.create({
-    name: "Space Marine",
-    slug: "space-marine",
-    movement: 6,
-    toughness: 4,
-    save: 3,
-    wounds: 2,
-    leadership: 6,
-    objectiveControl: 1,
-    description: "A stalwart defender of the Imperium.",
-  });
-
-  unitFactory.create({
-    name: "Terminator",
-    slug: "terminator",
-    movement: 5,
-    toughness: 5,
-    save: 2,
-    wounds: 3,
-    leadership: 6,
-    objectiveControl: 1,
-    invulnerabilitySave: 4,
-  });
-
-  console.log("Seeded 2 units.");
+  const { spaceMarine, terminator, guardsman } = unitFactory.createStandardSet();
+  console.log(`Seeded ${[spaceMarine, terminator, guardsman].length} units.`);
 }
 
 console.log(`Seeded fixtures: admin '${admin.username}', 1 active session, 1 expired session`);

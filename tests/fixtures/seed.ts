@@ -30,46 +30,12 @@ export function seedTestDatabase(db: AppDatabase) {
     createdAt: twentyFiveHoursAgo,
   });
 
-  const spaceMarine = unitFactory.create({
-    name: "Space Marine",
-    slug: "space-marine",
-    movement: 6,
-    toughness: 4,
-    save: 3,
-    wounds: 2,
-    leadership: 6,
-    objectiveControl: 1,
-    description: "A stalwart defender of the Imperium.",
-  });
-
-  const terminator = unitFactory.create({
-    name: "Terminator",
-    slug: "terminator",
-    movement: 5,
-    toughness: 5,
-    save: 2,
-    wounds: 3,
-    leadership: 6,
-    objectiveControl: 1,
-    invulnerabilitySave: 4,
-    description: null,
-  });
-
-  const guardsman = unitFactory.create({
-    name: "Guardsman",
-    slug: "guardsman",
-    movement: 6,
-    toughness: 3,
-    save: 5,
-    wounds: 1,
-    leadership: 7,
-    objectiveControl: 2,
-  });
+  const units = unitFactory.createStandardSet();
 
   return {
     admin,
     activeSession,
     expiredSession,
-    units: { spaceMarine, terminator, guardsman },
+    units,
   };
 }
