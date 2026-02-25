@@ -1,6 +1,5 @@
-import type { IUnitRepository, UnitRow } from "../repositories/UnitRepository.js";
+import type { IUnitRepository, UnitRow, UnitInsertData } from "../repositories/UnitRepository.js";
 import type { FormField } from "./fields.js";
-import { getUnitFields } from "./fields.js";
 import { unitCreateSchema, unitUpdateSchema } from "./validation/unitSchema.js";
 import { generateUniqueSlug } from "../lib/slug.js";
 
@@ -14,8 +13,90 @@ export interface UnitFormResult {
 export class UnitForm {
   constructor(private repository: IUnitRepository) {}
 
-  getFields(unit?: UnitRow): FormField[] {
-    return getUnitFields(unit);
+  getFields(unit?: UnitInsertData): FormField[] {
+    const fields: FormField[] = [
+      {
+        name: "name",
+        label: "Name",
+        type: "text",
+        attr: { required: "true" },
+        value: unit?.name,
+      },
+    ];
+
+    if (unit) {
+      fields.push({
+        name: "slug",
+        label: "Slug",
+        type: "text",
+        attr: { required: "true" },
+        help: "URL-friendly identifier",
+        value: unit.slug,
+      });
+    }
+
+    fields.push(
+      {
+        name: "movement",
+        label: "Movement",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        value: unit?.movement?.toString(),
+      },
+      {
+        name: "toughness",
+        label: "Toughness",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        value: unit?.toughness?.toString(),
+      },
+      {
+        name: "save",
+        label: "Save",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        help: "Armor save characteristic",
+        value: unit?.save?.toString(),
+      },
+      {
+        name: "wounds",
+        label: "Wounds",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        value: unit?.wounds?.toString(),
+      },
+      {
+        name: "leadership",
+        label: "Leadership",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        value: unit?.leadership?.toString(),
+      },
+      {
+        name: "objectiveControl",
+        label: "Objective Control",
+        type: "number",
+        attr: { required: "true", min: "0" },
+        value: unit?.objectiveControl?.toString(),
+      },
+      {
+        name: "invulnerabilitySave",
+        label: "Invulnerability Save",
+        type: "number",
+        attr: { min: "0" },
+        help: "Leave empty if not applicable",
+        value: unit?.invulnerabilitySave?.toString() ?? "",
+      },
+      {
+        name: "description",
+        label: "Description",
+        type: "textarea",
+        help: "Optional unit description",
+        value: unit?.description ?? "",
+      }
+    );
+
+    return fields;
   }
 
   processCreate(formData: FormData): UnitFormResult {
@@ -125,7 +206,7 @@ export class UnitForm {
         }
       : undefined;
 
-    const fields = getUnitFields(stubUnit);
+    const fields = this.getFields(stubUnit);
 
     return fields.map((field) => ({
       ...field,
