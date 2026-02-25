@@ -1,13 +1,10 @@
 <!--
   Sync Impact Report
   ===================
-  Version change: 1.3.0 → 1.4.0
+  Version change: 1.4.0 → 1.5.0
   Modified principles: None
-  Added content:
-    - Expanded Factories and Fixtures paragraph in
-      Component & File Organization: scripts/fixtures.ts
-      requirement, npm run fixtures script, tsx execution,
-      Repository-only data insertion, no schema modification
+  Added sections:
+    - Principle VII. Named Exports
   Removed sections: None
   Templates checked:
     - .specify/templates/plan-template.md        ✅ compatible
@@ -15,14 +12,6 @@
     - .specify/templates/tasks-template.md        ✅ compatible
     - .specify/templates/checklist-template.md    ✅ compatible
     - .specify/templates/agent-file-template.md   ✅ compatible
-    - .cursor/commands/speckit.constitution.md    ✅ no outdated refs
-    - .cursor/commands/speckit.specify.md         ✅ no outdated refs
-    - .cursor/commands/speckit.plan.md            ✅ no outdated refs
-    - .cursor/commands/speckit.implement.md       ✅ no outdated refs
-    - .cursor/commands/speckit.tasks.md           ✅ no outdated refs
-    - .cursor/commands/speckit.checklist.md       ✅ no outdated refs
-    - .cursor/commands/speckit.analyze.md         ✅ no outdated refs
-    - .cursor/commands/speckit.clarify.md         ✅ no outdated refs
   Follow-up TODOs: None
 -->
 # Spec Kit Army Builder Constitution
@@ -85,6 +74,20 @@ is set to `"test"`, the application MUST use an in-memory
 SQLite database exclusively. Playwright end-to-end tests
 MUST run axe-core on every route to verify WCAG AA
 compliance.
+
+### VII. Named Exports
+
+All TypeScript modules MUST use named exports exclusively.
+Default exports are prohibited. Named exports ensure that
+every symbol has a single canonical name across the
+codebase, enable reliable automated refactoring, and
+produce clear import statements that are greppable and
+unambiguous. Tooling configuration files that require a
+default export by framework convention (e.g.,
+`astro.config.mjs`, `vitest.config.ts`,
+`playwright.config.ts`, `drizzle.config.ts`, and
+Playwright `globalSetup`/`globalTeardown` modules) are
+the sole permitted exception.
 
 ## Technology Stack
 
@@ -178,4 +181,4 @@ Constitution Check gate before design work begins. Violations
 MUST be justified in the plan's Complexity Tracking table or
 resolved before implementation proceeds.
 
-**Version**: 1.4.0 | **Ratified**: 2026-02-24 | **Last Amended**: 2026-02-24
+**Version**: 1.5.0 | **Ratified**: 2026-02-24 | **Last Amended**: 2026-02-25
