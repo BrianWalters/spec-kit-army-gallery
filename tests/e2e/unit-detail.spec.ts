@@ -79,8 +79,8 @@ test.describe("Unit Detail Page", () => {
     const homeLink = nav.locator('a[href="/"]');
     await expect(homeLink).toHaveText("Home");
 
-    const unitsLink = nav.locator('a[href="/units"]');
-    await expect(unitsLink).toHaveText("Units");
+    const links = nav.locator("a");
+    await expect(links).toHaveCount(1);
 
     const current = nav.locator('[aria-current="page"]');
     await expect(current).toHaveText("Space Marine");

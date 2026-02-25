@@ -1,0 +1,25 @@
+---
+import "./UnitCard.css";
+import UnitCharacteristicsTable from "../UnitCharacteristicsTable/UnitCharacteristicsTable.astro";
+import type { UnitRow } from "../../repositories/UnitRepository.js";
+import { truncateToFirstSentence } from "../../lib/truncateToFirstSentence.js";
+
+interface Props {
+  unit: UnitRow;
+}
+
+const { unit } = Astro.props;
+const descriptionPreview = unit.description
+  ? truncateToFirstSentence(unit.description)
+  : null;
+---
+
+<article class="unit-card">
+  <h2 class="unit-card__name">
+    <a class="unit-card__link" href={`/unit/${unit.slug}`}>{unit.name}</a>
+  </h2>
+  <UnitCharacteristicsTable unit={unit} />
+  {descriptionPreview && (
+    <p class="unit-card__description">{descriptionPreview}</p>
+  )}
+</article>

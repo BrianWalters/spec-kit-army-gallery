@@ -1,17 +1,47 @@
 ---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import UnitCard from "../components/UnitCard/UnitCard.astro";
+import { createDatabase } from "../db/connection.js";
+import { UnitRepository } from "../repositories/UnitRepository.js";
 
+const db = createDatabase();
+const repo = new UnitRepository(db);
+const units = repo.getAll();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<PublicLayout title="Units">
+  <div class="unit-index">
+    <h1 class="unit-index__heading">Units</h1>
+    {units.length > 0 ? (
+      <div class="unit-index__list">
+        {units.map((unit) => (
+          <UnitCard unit={unit} />
+        ))}
+      </div>
+    ) : (
+      <p class="unit-index__empty">No units available.</p>
+    )}
+  </div>
+</PublicLayout>
+
+<style>
+  .unit-index__heading {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 1.5rem;
+  }
+
+  .unit-index__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .unit-index__empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    font-size: 1.125rem;
+    color: #4b5563;
+  }
+</style>
