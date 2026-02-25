@@ -20,12 +20,12 @@ const db = createDatabase();
 const repo = new UnitRepository(db);
 const unitForm = new UnitForm(repo);
 
-let unit = repo.getById(id);
+const unit = unitForm.load(id);
 if (!unit) {
   return new Response("Not Found", { status: 404 });
 }
 
-let fields: FormField[] = unitForm.getFields(unit);
+let fields: FormField[] = unitForm.getFields();
 let errors: Record<string, string> = {};
 
 if (Astro.request.method === "POST") {

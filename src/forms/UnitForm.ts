@@ -1,4 +1,4 @@
-import type { IUnitRepository, UnitRow, UnitInsertData } from "../repositories/UnitRepository.js";
+import type { IUnitRepository, UnitRow } from "../repositories/UnitRepository.js";
 import type { FormField } from "./fields.js";
 import { unitCreateSchema, unitUpdateSchema } from "./validation/unitSchema.js";
 import { generateUniqueSlug } from "../lib/slug.js";
@@ -11,16 +11,24 @@ export interface UnitFormResult {
 }
 
 export class UnitForm {
+  private unit: UnitRow | null = null;
+
   constructor(private repository: IUnitRepository) {}
 
-  getFields(unit?: UnitInsertData): FormField[] {
+  load(id: number): UnitRow | null {
+    this.unit = this.repository.getById(id);
+    return this.unit;
+  }
+
+  getFields(): FormField[] {
+    const unit = this.unit;
     const fields: FormField[] = [
       {
         name: "name",
         label: "Name",
         type: "text",
         attr: { required: "true" },
-        value: unit?.name,
+        value: unit?.name ?? "",
       },
     ];
 
@@ -41,14 +49,14 @@ export class UnitForm {
         label: "Movement",
         type: "number",
         attr: { required: "true", min: "0" },
-        value: unit?.movement?.toString(),
+        value: unit?.movement?.toString() ?? "",
       },
       {
         name: "toughness",
         label: "Toughness",
         type: "number",
         attr: { required: "true", min: "0" },
-        value: unit?.toughness?.toString(),
+        value: unit?.toughness?.toString() ?? "",
       },
       {
         name: "save",
@@ -56,28 +64,28 @@ export class UnitForm {
         type: "number",
         attr: { required: "true", min: "0" },
         help: "Armor save characteristic",
-        value: unit?.save?.toString(),
+        value: unit?.save?.toString() ?? "",
       },
       {
         name: "wounds",
         label: "Wounds",
         type: "number",
         attr: { required: "true", min: "0" },
-        value: unit?.wounds?.toString(),
+        value: unit?.wounds?.toString() ?? "",
       },
       {
         name: "leadership",
         label: "Leadership",
         type: "number",
         attr: { required: "true", min: "0" },
-        value: unit?.leadership?.toString(),
+        value: unit?.leadership?.toString() ?? "",
       },
       {
         name: "objectiveControl",
         label: "Objective Control",
         type: "number",
         attr: { required: "true", min: "0" },
-        value: unit?.objectiveControl?.toString(),
+        value: unit?.objectiveControl?.toString() ?? "",
       },
       {
         name: "invulnerabilitySave",
@@ -107,7 +115,7 @@ export class UnitForm {
       return {
         success: false,
         errors: this.flattenErrors(parsed.error),
-        fields: this.getFieldsWithValues(raw),
+        fields: this.applyRawValues(raw),
       };
     }
 
@@ -137,7 +145,7 @@ export class UnitForm {
       return {
         success: false,
         errors: this.flattenErrors(parsed.error),
-        fields: this.getFieldsWithValues(raw, true),
+        fields: this.applyRawValues(raw),
       };
     }
 
@@ -146,7 +154,7 @@ export class UnitForm {
       return {
         success: false,
         errors: { slug: "This slug is already in use by another unit" },
-        fields: this.getFieldsWithValues(raw, true),
+        fields: this.applyRawValues(raw),
       };
     }
 
@@ -166,6 +174,13 @@ export class UnitForm {
     return { success: true, unit };
   }
 
+  private applyRawValues(raw: Record<string, string>): FormField[] {
+    return this.getFields().map((field) => ({
+      ...field,
+      value: raw[field.name] ?? field.value ?? "",
+    }));
+  }
+
   private extractFormData(formData: FormData): Record<string, string> {
     const data: Record<string, string> = {};
     for (const [key, value] of formData.entries()) {
@@ -183,34 +198,5 @@ export class UnitForm {
       }
     }
     return errors;
-  }
-
-  private getFieldsWithValues(
-    raw: Record<string, string>,
-    includeSlug = false
-  ): FormField[] {
-    const stubUnit = includeSlug
-      ? {
-          name: raw.name ?? "",
-          slug: raw.slug ?? "",
-          movement: Number(raw.movement) || 0,
-          toughness: Number(raw.toughness) || 0,
-          save: Number(raw.save) || 0,
-          wounds: Number(raw.wounds) || 0,
-          leadership: Number(raw.leadership) || 0,
-          objectiveControl: Number(raw.objectiveControl) || 0,
-          invulnerabilitySave: raw.invulnerabilitySave
-            ? Number(raw.invulnerabilitySave)
-            : null,
-          description: raw.description || null,
-        }
-      : undefined;
-
-    const fields = this.getFields(stubUnit);
-
-    return fields.map((field) => ({
-      ...field,
-      value: raw[field.name] ?? field.value ?? "",
-    }));
   }
 }

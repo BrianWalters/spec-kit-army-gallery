@@ -41,8 +41,23 @@ describe("UnitForm", () => {
     UnitFactory.resetCounter();
   });
 
+  describe("load", () => {
+    it("returns the unit when found", () => {
+      const created = factory.create({ name: "Captain", slug: "captain" });
+      const unit = form.load(created.id);
+
+      expect(unit).not.toBeNull();
+      expect(unit!.name).toBe("Captain");
+    });
+
+    it("returns null when unit not found", () => {
+      const unit = form.load(999);
+      expect(unit).toBeNull();
+    });
+  });
+
   describe("getFields", () => {
-    it("returns fields without slug for create mode", () => {
+    it("returns fields without slug when no unit loaded", () => {
       const fields = form.getFields();
       const names = fields.map((f) => f.name);
 
@@ -52,15 +67,25 @@ describe("UnitForm", () => {
       expect(names).toContain("description");
     });
 
-    it("returns fields with slug for edit mode", () => {
+    it("returns empty/default values when no unit loaded", () => {
+      const fields = form.getFields();
+      const nameField = fields.find((f) => f.name === "name");
+      const movementField = fields.find((f) => f.name === "movement");
+
+      expect(nameField!.value).toBe("");
+      expect(movementField!.value).toBe("");
+    });
+
+    it("returns fields with slug after loading a unit", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
-      const fields = form.getFields(unit);
+      form.load(unit.id);
+      const fields = form.getFields();
       const names = fields.map((f) => f.name);
 
       expect(names).toContain("slug");
     });
 
-    it("populates values from existing unit", () => {
+    it("populates values from loaded unit", () => {
       const unit = factory.create({
         name: "Captain",
         slug: "captain",
@@ -69,7 +94,8 @@ describe("UnitForm", () => {
         description: "A leader",
       });
 
-      const fields = form.getFields(unit);
+      form.load(unit.id);
+      const fields = form.getFields();
       const nameField = fields.find((f) => f.name === "name");
       const invulnField = fields.find((f) => f.name === "invulnerabilitySave");
       const descField = fields.find((f) => f.name === "description");
@@ -178,6 +204,7 @@ describe("UnitForm", () => {
   describe("processUpdate", () => {
     it("updates a unit with valid data", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
@@ -195,6 +222,7 @@ describe("UnitForm", () => {
 
     it("returns error for missing slug", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
@@ -207,6 +235,7 @@ describe("UnitForm", () => {
 
     it("returns error for invalid slug format", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
@@ -219,6 +248,7 @@ describe("UnitForm", () => {
 
     it("allows keeping the same slug", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
@@ -231,6 +261,7 @@ describe("UnitForm", () => {
     it("rejects duplicate slug from another unit", () => {
       factory.create({ name: "Other Unit", slug: "taken-slug" });
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
@@ -243,6 +274,7 @@ describe("UnitForm", () => {
 
     it("preserves field values on validation failure", () => {
       const unit = factory.create({ name: "Captain", slug: "captain" });
+      form.load(unit.id);
 
       const result = form.processUpdate(
         unit.id,
