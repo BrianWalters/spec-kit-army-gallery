@@ -1,0 +1,30 @@
+services:
+  astro:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=4321
+      - HOST=0.0.0.0
+      - DATABASE_PATH=/app/data/app.db
+    volumes:
+      - db-data:/app/data
+    networks:
+      - backend
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "${PORT:-80}:80"
+    networks:
+      - backend
+    depends_on:
+      - astro
+    restart: unless-stopped
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  db-data:

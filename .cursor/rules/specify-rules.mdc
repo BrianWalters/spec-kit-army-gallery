@@ -7,6 +7,8 @@ Auto-generated from all feature plans. Last updated: 2026-02-24
 - TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver), Zod (validation — new dependency) (002-unit-crud)
 - TypeScript (Astro 5.17, Node.js) + Astro (SSR), Drizzle ORM, better-sqlite3, Zod (001-unit-detail-page)
 - SQLite via Drizzle ORM (existing `units` table with all required fields) (001-unit-detail-page)
+- TypeScript (application), Dockerfile, NGINX config, Shell (entrypoint). Node.js 24 (per `.nvmrc`). + Astro 5.x with `@astrojs/node` adapter (standalone mode), Drizzle ORM, better-sqlite3, NGINX with `ngx_brotli` dynamic module (006-docker-compose-deploy)
+- SQLite via better-sqlite3 at `./data/app.db` (configurable via `DATABASE_PATH` env var). Persisted via Docker volume. (006-docker-compose-deploy)
 
 - TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver), bcrypt (password hashing), @inquirer/prompts (interactive CLI input), crypto (session token generation) (001-admin-auth)
 
@@ -26,9 +28,9 @@ npm test && npm run lint
 TypeScript (Astro on Node.js): Follow standard conventions
 
 ## Recent Changes
+- 006-docker-compose-deploy: Added TypeScript (application), Dockerfile, NGINX config, Shell (entrypoint). Node.js 24 (per `.nvmrc`). + Astro 5.x with `@astrojs/node` adapter (standalone mode), Drizzle ORM, better-sqlite3, NGINX with `ngx_brotli` dynamic module
 - 005-unit-search: Added TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver)
 - 005-unit-search: Added TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver)
-- 004-home-unit-index: Added TypeScript (Astro on Node.js) + Astro (routing/SSR), Drizzle ORM (schema/queries), better-sqlite3 (SQLite driver)
 
 
 <!-- MANUAL ADDITIONS START -->
