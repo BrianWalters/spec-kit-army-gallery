@@ -41,7 +41,7 @@ A user visits the deployed application in their browser. NGINX serves responses 
 **Acceptance Scenarios**:
 
 1. **Given** the deployment is running, **When** a browser requests a page with an `Accept-Encoding` header that includes gzip, **Then** NGINX responds with `Content-Encoding: gzip` for compressible content types (HTML, CSS, JavaScript, JSON, XML, SVG).
-2. **Given** the deployment is running, **When** a browser requests a page with an `Accept-Encoding` header that includes Brotli, **Then** NGINX responds with `Content-Encoding: br` for compressible content types.
+2. ~~**Given** the deployment is running, **When** a browser requests a page with an `Accept-Encoding` header that includes Brotli, **Then** NGINX responds with `Content-Encoding: br` for compressible content types.~~ **Removed** — Brotli dropped in favor of gzip only.
 
 ---
 
@@ -110,7 +110,7 @@ The Astro container image is built to be as lean as possible for production. It 
 - **FR-002**: Running the deployment command MUST start both an NGINX container and an Astro (Node) container.
 - **FR-003**: The NGINX container MUST serve as the sole public-facing entry point for the application.
 - **FR-004**: The NGINX container MUST compress responses using gzip for clients that support it.
-- **FR-005**: The NGINX container MUST compress responses using Brotli for clients that support it.
+- **FR-005**: ~~The NGINX container MUST compress responses using Brotli for clients that support it.~~ **Removed** — Brotli requires compiling a custom NGINX module from source, which is fragile. gzip (FR-004) provides sufficient compression.
 - **FR-006**: HTTP/2 is out of scope for NGINX; it is the responsibility of the upstream TLS terminator. NGINX MUST serve plain HTTP only.
 - **FR-007**: The NGINX container MUST forward `X-Forwarded-For`, `X-Forwarded-Proto`, and `X-Forwarded-Host` headers to the Astro container on every proxied request.
 - **FR-008**: The NGINX container's public-facing port MUST be configurable via an environment variable.
@@ -138,7 +138,7 @@ The Astro container image is built to be as lean as possible for production. It 
 ### Measurable Outcomes
 
 - **SC-001**: The application is fully operational and serving pages correctly within 60 seconds of running the deployment command.
-- **SC-002**: Compressible responses (HTML, CSS, JavaScript) are served with gzip or Brotli encoding, reducing transfer size by at least 50% compared to uncompressed responses.
+- **SC-002**: Compressible responses (HTML, CSS, JavaScript) are served with gzip encoding, reducing transfer size by at least 50% compared to uncompressed responses.
 - **SC-003**: The application is accessible on the operator-configured port and on the default port when no configuration is provided.
 - **SC-004**: Direct connection attempts to the Astro container from outside the Docker network are refused 100% of the time.
 - **SC-005**: All proxied requests contain accurate `X-Forwarded-For`, `X-Forwarded-Proto`, and `X-Forwarded-Host` headers when they reach the Astro application.

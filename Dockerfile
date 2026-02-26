@@ -12,8 +12,15 @@ FROM deps AS build
 
 COPY src/ ./src/
 COPY public/ ./public/
+COPY scripts/create-admin.ts ./scripts/
 COPY astro.config.mjs tsconfig.json ./
-RUN npm run build
+RUN npm run build \
+    && npx esbuild scripts/create-admin.ts \
+        --bundle \
+        --platform=node \
+        --packages=external \
+        --format=esm \
+        --outfile=dist/create-admin.mjs
 
 
 FROM node:24-alpine AS production
