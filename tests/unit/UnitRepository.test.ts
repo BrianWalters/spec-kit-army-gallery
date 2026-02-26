@@ -189,6 +189,86 @@ describe("UnitRepository", () => {
     });
   });
 
+  describe("search", () => {
+    it("returns units matching by name", () => {
+      factory.createStandardSet();
+      const results = repo.search("marine");
+      expect(results).toHaveLength(1);
+      expect(results[0].name).toBe("Space Marine");
+    });
+
+    it("returns units matching by description", () => {
+      factory.createStandardSet();
+      const results = repo.search("imperium");
+      expect(results).toHaveLength(1);
+      expect(results[0].name).toBe("Space Marine");
+    });
+
+    it("is case-insensitive", () => {
+      factory.createStandardSet();
+      const results = repo.search("GUARD");
+      expect(results).toHaveLength(1);
+      expect(results[0].name).toBe("Guardsman");
+    });
+
+    it("returns empty array when no matches", () => {
+      factory.createStandardSet();
+      const results = repo.search("xyz");
+      expect(results).toEqual([]);
+    });
+
+    it("supports partial word matches", () => {
+      factory.createStandardSet();
+      const results = repo.search("mar");
+      expect(results).toHaveLength(1);
+      expect(results[0].name).toBe("Space Marine");
+    });
+
+    it("orders name matches before description-only matches", () => {
+      factory.create({
+        name: "Imperial Guard",
+        slug: "imperial-guard",
+        description: "Defenders of the Imperium.",
+      });
+      factory.create({
+        name: "Chaos Spawn",
+        slug: "chaos-spawn",
+        description: "An Imperial abomination.",
+      });
+
+      const results = repo.search("imperial");
+      expect(results).toHaveLength(2);
+      expect(results[0].name).toBe("Imperial Guard");
+      expect(results[1].name).toBe("Chaos Spawn");
+    });
+
+    it("sorts alphabetically within each relevance group", () => {
+      factory.createStandardSet();
+      const results = repo.search("a");
+      expect(results).toHaveLength(3);
+      expect(results[0].name).toBe("Guardsman");
+      expect(results[1].name).toBe("Space Marine");
+      expect(results[2].name).toBe("Terminator");
+    });
+
+    it("does not return duplicates when matching both name and description", () => {
+      factory.create({
+        name: "Space Marine",
+        slug: "space-marine",
+        description: "The Space Marine is mighty.",
+      });
+
+      const results = repo.search("space");
+      expect(results).toHaveLength(1);
+      expect(results[0].name).toBe("Space Marine");
+    });
+
+    it("returns empty array when no units exist", () => {
+      const results = repo.search("anything");
+      expect(results).toEqual([]);
+    });
+  });
+
   describe("delete", () => {
     it("removes the unit from the database", () => {
       const created = factory.create({ name: "Captain", slug: "captain" });

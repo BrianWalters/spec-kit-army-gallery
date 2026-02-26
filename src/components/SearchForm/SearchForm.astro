@@ -1,0 +1,21 @@
+---
+import "./SearchForm.css";
+
+interface Props {
+  query?: string;
+}
+
+const { query = "" } = Astro.props;
+---
+
+<form class="search-form" method="get" action="/search" role="search">
+  <input
+    class="search-form__input"
+    type="text"
+    name="q"
+    value={query}
+    placeholder="Search units..."
+    aria-label="Search units"
+  />
+  <button class="search-form__button" type="submit">Search</button>
+</form>

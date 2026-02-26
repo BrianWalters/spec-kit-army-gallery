@@ -1,5 +1,6 @@
 ---
 import PublicLayout from "../layouts/PublicLayout.astro";
+import SearchForm from "../components/SearchForm/SearchForm.astro";
 import UnitCard from "../components/UnitCard/UnitCard.astro";
 import { createDatabase } from "../db/connection.js";
 import { UnitRepository } from "../repositories/UnitRepository.js";
@@ -12,6 +13,7 @@ const units = repo.getAll();
 <PublicLayout title="Units">
   <div class="unit-index">
     <h1 class="unit-index__heading">Units</h1>
+    <SearchForm />
     {units.length > 0 ? (
       <div class="unit-index__list">
         {units.map((unit) => (

@@ -1,4 +1,4 @@
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, like, or, sql } from "drizzle-orm";
 import { units } from "../db/schema.js";
 import type { AppDatabase } from "../db/connection.js";
 
@@ -40,6 +40,7 @@ export interface IUnitRepository {
   insert(data: UnitInsertData): UnitRow;
   update(id: number, data: UnitUpdateData): UnitRow;
   delete(id: number): void;
+  search(term: string): UnitRow[];
 }
 
 export class UnitRepository implements IUnitRepository {
@@ -101,5 +102,18 @@ export class UnitRepository implements IUnitRepository {
 
   delete(id: number): void {
     this.db.delete(units).where(eq(units.id, id)).run();
+  }
+
+  search(term: string): UnitRow[] {
+    const pattern = `%${term}%`;
+    return this.db
+      .select()
+      .from(units)
+      .where(or(like(units.name, pattern), like(units.description, pattern)))
+      .orderBy(
+        sql`CASE WHEN ${units.name} LIKE ${pattern} THEN 0 ELSE 1 END`,
+        asc(units.name)
+      )
+      .all();
   }
 }

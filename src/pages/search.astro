@@ -1,0 +1,86 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import Breadcrumb from "../components/Breadcrumb/Breadcrumb.astro";
+import SearchForm from "../components/SearchForm/SearchForm.astro";
+import UnitCard from "../components/UnitCard/UnitCard.astro";
+import { createDatabase } from "../db/connection.js";
+import { UnitRepository } from "../repositories/UnitRepository.js";
+
+const breadcrumbItems = [
+  { label: "Home", href: "/" },
+  { label: "Search results" },
+];
+
+const rawQuery = Astro.url.searchParams.get("q");
+const query = rawQuery?.trim() ?? "";
+const hasQuery = query.length > 0;
+
+let results: import("../repositories/UnitRepository.js").UnitRow[] = [];
+if (hasQuery) {
+  const db = createDatabase();
+  const repo = new UnitRepository(db);
+  results = repo.search(query);
+}
+
+const title = hasQuery ? `Search results for '${query}'` : "Search";
+const resultCount = results.length;
+const resultWord = resultCount === 1 ? "result" : "results";
+---
+
+<PublicLayout title={title}>
+  <div class="search-results">
+    <Breadcrumb items={breadcrumbItems} />
+    <SearchForm query={query} />
+    {hasQuery ? (
+      <>
+        <h1 class="search-results__heading">
+          {resultCount} {resultWord} for &lsquo;{query}&rsquo;
+        </h1>
+        {results.length > 0 ? (
+          <div class="search-results__list">
+            {results.map((unit) => (
+              <UnitCard unit={unit} />
+            ))}
+          </div>
+        ) : (
+          <p class="search-results__empty">
+            No units matched your search. Try a different term.
+          </p>
+        )}
+      </>
+    ) : (
+      <p class="search-results__prompt">
+        Enter a search term to find units.
+      </p>
+    )}
+  </div>
+</PublicLayout>
+
+<style>
+  .search-results__heading {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-results__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .search-results__empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    font-size: 1.125rem;
+    color: #4b5563;
+  }
+
+  .search-results__prompt {
+    text-align: center;
+    padding: 3rem 1rem;
+    font-size: 1.125rem;
+    color: #4b5563;
+  }
+</style>
